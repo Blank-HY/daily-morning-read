@@ -6,6 +6,7 @@ import os
 import asyncio
 from datetime import datetime, timedelta
 import json
+from weather import get_weather
 
 load_dotenv()
 token = os.getenv('DISCORD_TOKEN')
@@ -33,10 +34,13 @@ class MorningApp(commands.Bot):
 
 app = MorningApp()
 
-
 @app.command()
-async def test(ctx, arg):
-    await ctx.send(f"You're a sucker {arg}")
+async def test(ctx):
+    # await ctx.send(f"You're a sucker {arg}")
+    await ctx.send(get_weather())
 
+@app.event
+async def on_command_error(ctx, error):
+    print("Command error:", error)
 
 app.run(token, log_handler=handler, log_level=logging.DEBUG)
