@@ -1,23 +1,40 @@
 import discord
-from discord.ext import commands
+from discord.ext import commands, tasks
 import logging
 from dotenv import load_dotenv, find_dotenv
 import os
 import asyncio
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, time
 import json
+from email_comp import Mailing
 from weather import WeatherController
 from bot import MorningApp
 
 load_dotenv(find_dotenv())
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN")
 WEATHER_API_KEY = os.getenv("WEATHER_API_KEY")
+SENDER_EMAIL = os.getenv("SENDER_EMAIL")
+EMAIL_KEY = os.getenv("EMAIL_KEY")
 
 handler = logging.FileHandler(filename="discord.log", encoding="utf-8", mode="w")
 
-
 app = MorningApp()
 weather = WeatherController(WEATHER_API_KEY)
+mailing = Mailing(SENDER_EMAIL, EMAIL_KEY)
+
+dailyUpdateTime = time(hour=13, minute=24, second=30)
+
+
+@tasks.loop(time=dailyUpdateTime)
+async def dailyUpdate():
+    channel = app.get_channel() # channel where update should appear
+    mailing.update_daily()
+    await channel.send("HI THERE EVERYONE")
+    mailing.send_mail([""]) # list of the emails you wish to sent to
+    print("Sent daily update")
+
+
+app.background_loop = dailyUpdate
 
 
 @app.command()
